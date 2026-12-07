@@ -53,6 +53,24 @@ list(APPEND ament_libraries
         rclcpp_components
 )
 
+# link targets of the dependencies above (ov_core and ov_init export no targets)
+set(ament_link_libraries
+        rclcpp::rclcpp
+        tf2_ros::tf2_ros
+        tf2_geometry_msgs::tf2_geometry_msgs
+        ${std_msgs_TARGETS}
+        ${std_srvs_TARGETS}
+        ${geometry_msgs_TARGETS}
+        ${sensor_msgs_TARGETS}
+        ${nav_msgs_TARGETS}
+        cv_bridge::cv_bridge
+        image_transport::image_transport
+        ${ov_core_LIBRARIES}
+        ${ov_init_LIBRARIES}
+        rclcpp_components::component
+)
+set(ament_include_dirs ${ov_core_INCLUDE_DIRS} ${ov_init_INCLUDE_DIRS})
+
 ##################################################
 # Make the shared library
 ##################################################
@@ -73,7 +91,8 @@ list(APPEND LIBRARY_SOURCES
 list(APPEND LIBRARY_SOURCES src/ros/ROS2Visualizer.cpp src/ros/ROSVisualizerHelper.cpp)
 file(GLOB_RECURSE LIBRARY_HEADERS "src/*.h")
 add_library(ov_msckf_lib SHARED ${LIBRARY_SOURCES} ${LIBRARY_HEADERS})
-ament_target_dependencies(ov_msckf_lib ${ament_libraries})
+target_link_libraries(ov_msckf_lib ${ament_link_libraries})
+target_include_directories(ov_msckf_lib PUBLIC ${ament_include_dirs})
 target_link_libraries(ov_msckf_lib ${thirdparty_libraries})
 target_include_directories(ov_msckf_lib PUBLIC src/)
 install(TARGETS ov_msckf_lib
@@ -93,27 +112,32 @@ ament_export_libraries(ov_msckf_lib)
 ##################################################
 
 add_executable(run_subscribe_msckf src/run_subscribe_msckf.cpp)
-ament_target_dependencies(run_subscribe_msckf ${ament_libraries})
+target_link_libraries(run_subscribe_msckf ${ament_link_libraries})
+target_include_directories(run_subscribe_msckf PUBLIC ${ament_include_dirs})
 target_link_libraries(run_subscribe_msckf ov_msckf_lib ${thirdparty_libraries})
 install(TARGETS run_subscribe_msckf DESTINATION lib/${PROJECT_NAME})
 
 add_executable(run_simulation src/run_simulation.cpp)
-ament_target_dependencies(run_simulation ${ament_libraries})
+target_link_libraries(run_simulation ${ament_link_libraries})
+target_include_directories(run_simulation PUBLIC ${ament_include_dirs})
 target_link_libraries(run_simulation ov_msckf_lib ${thirdparty_libraries})
 install(TARGETS run_simulation DESTINATION lib/${PROJECT_NAME})
 
 add_executable(test_sim_meas src/test_sim_meas.cpp)
-ament_target_dependencies(test_sim_meas ${ament_libraries})
+target_link_libraries(test_sim_meas ${ament_link_libraries})
+target_include_directories(test_sim_meas PUBLIC ${ament_include_dirs})
 target_link_libraries(test_sim_meas ov_msckf_lib ${thirdparty_libraries})
 install(TARGETS test_sim_meas DESTINATION lib/${PROJECT_NAME})
 
 add_executable(test_sim_repeat src/test_sim_repeat.cpp)
-ament_target_dependencies(test_sim_repeat ${ament_libraries})
+target_link_libraries(test_sim_repeat ${ament_link_libraries})
+target_include_directories(test_sim_repeat PUBLIC ${ament_include_dirs})
 target_link_libraries(test_sim_repeat ov_msckf_lib ${thirdparty_libraries})
 install(TARGETS test_sim_repeat DESTINATION lib/${PROJECT_NAME})
 
 add_library(run_subscribe_msckf_composable_component SHARED src/run_subscribe_msckf_component.cpp)
-ament_target_dependencies(run_subscribe_msckf_composable_component ${ament_libraries})
+target_link_libraries(run_subscribe_msckf_composable_component ${ament_link_libraries})
+target_include_directories(run_subscribe_msckf_composable_component PUBLIC ${ament_include_dirs})
 target_link_libraries(run_subscribe_msckf_composable_component ov_msckf_lib ${thirdparty_libraries})
 #install(TARGETS run_subscribe_msckf_composable DESTINATION lib/${PROJECT_NAME})
 
